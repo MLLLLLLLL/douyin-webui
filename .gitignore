@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+
+# Runtime data
+.env
+logs/
+datas/
+Downloads/
+.device-downloads/
+config/desktop_settings.json
+config/accounts.yaml
+config/batch_tasks.yaml
+cookie_huoqu/douyin_cookies_*.json
+apps/web/data/
+WEB/data/
+v2_logs.json
+v2_logs.csv
+
+# Build artifacts
+build/
+dist/
+release/
+/static/react/
+*.zip
+*.egg-info/
+
+# Node dependencies
+node_modules/
+
+# Backups
+backups/
+
+# Local agent/editor state
+.agents/
+.claude/
+.codex/
+.deepseek/
+.qoder/
+.reasonix/
+.superpowers/
+.workbuddy/
+.mimocode/
+.zcode/
+
+# 本地下载数据与开发截图
+下载/
+/screenshot*.png
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+
+# vendored ffmpeg 静态构建（体积大，按需下载，见 third_party/README.md）
+third_party/bin/
+
+# 运行日志与临时产物
+/server*.log
+tmp_y/
+
+# 测试文件（本地保留，不上传远端）
+/tests/
+/scripts/tests/
+
+# 废弃的 vendored yt_dlp（历史已移除）
+/third_party/yt_dlp/

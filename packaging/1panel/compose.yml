@@ -1,0 +1,58 @@
+name: douyin-get
+
+services:
+  web:
+    image: douyin-get-web:1panel
+    build:
+      context: ${DOUYIN_GET_SOURCE_DIR:-/opt/douyin-get}
+      dockerfile: Dockerfile
+      # 国内机器到官方源只有几十 KB/s，构建要一两个小时；腾讯云内网源实测 88MB/s。
+      args:
+        APT_MIRROR: ${DOUYIN_GET_APT_MIRROR:-mirrors.cloud.tencent.com}
+        PIP_INDEX_URL: ${DOUYIN_GET_PIP_INDEX:-https://mirrors.cloud.tencent.com/pypi/simple/}
+        NPM_REGISTRY: ${DOUYIN_GET_NPM_REGISTRY:-https://mirrors.cloud.tencent.com/npm/}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 300s
+    env_file:
+      - ${DOUYIN_GET_ENV_FILE:-/opt/douyin-get/server.env}
+    environment:
+      DOUYIN_GET_HOST: "0.0.0.0"
+      DOUYIN_GET_PORT: "8000"
+      DOUYIN_GET_RUNTIME_ROOT: /app/runtime
+      DOUYIN_GET_FORCE_AUTH: "1"
+      DOUYIN_GET_ALLOW_LOCALHOST_NO_AUTH: "0"
+      DOUYIN_GET_OUTPUT_DIR_SANDBOX: "1"
+      DOUYIN_GET_DISABLE_MEDIA_UPLOAD: "1"
+      DOUYIN_GET_MAX_UPLOAD_BYTES: "1048576"
+      DOUYIN_LIVE_MAX_MONITORS: "10"
+      ASR_ENGINE: cloud
+      ASR_MODELS_DIR: /app/runtime/datas/asr_models
+      ASR_PRELOAD_MODELS: ""
+      ASR_CLOUD_REQUEST_BUDGET: "60"
+      ASR_CLOUD_SHUTDOWN_BUDGET: "90"
+    ports:
+      - "127.0.0.1:${DOUYIN_GET_WEB_PORT:-18080}:8000"
+    volumes:
+      - runtime:/app/runtime
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=268435456
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/', timeout=5).close()"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  runtime:

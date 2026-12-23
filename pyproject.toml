@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "douyin-get"
+version = "2.1.0"
+description = "Douyin collection, live monitoring, and transcription toolkit with a FastAPI + React web console."
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp",
+    "beautifulsoup4",
+    "fastapi==0.142.1",
+    "starlette==1.7.0",
+    "python-multipart==0.0.32",
+    "httpx==0.28.1",
+    "loguru",
+    "openpyxl",
+    "Pillow",
+    "playwright",
+    "protobuf",
+    "PyExecJS",
+    "python-dotenv",
+    "PyYAML",
+    "qrcode",
+    "requests",
+    "retry",
+    "tqdm",
+    "urllib3",
+    "uvicorn",
+    "websocket-client",
+    # ASR (语音转写; GPU 加速需 NVIDIA 驱动 + CUDA 运行时)
+    "ctranslate2>=4.4",
+    "faster-whisper>=1.1.0",
+    # sherpa-onnx (本地中文 ASR: SenseVoice 精转/粗转 + streaming paraformer 流式, 纯 CPU)
+    "sherpa-onnx>=1.13",
+    "soundfile>=0.12",
+]
+
+[tool.setuptools]
+# console script `douyin-get` 入口 app_entry:main 以及运行时加载的
+# bootstrap/main/web_server 均为项目根目录下的顶层模块（非包），
+# 必须显式声明为 py-modules，否则 wheel 安装后入口不可用。
+py-modules = ["app_entry", "bootstrap", "main", "web_server"]
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["douyin_get*", "cookie*", "dy_live*", "utils*", "request_builder*", "services*"]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.js", "*.html", "*.css", "*.proto", "*.yaml", "*.yml"]
+
+[project.scripts]
+douyin-get = "app_entry:main"
+
+# 测试依赖（安装方式：pip install -e ".[test]"）。
+# 注：requirements.txt 与 pyproject.toml 双份维护，以 pyproject.toml 的
+# [project.dependencies] 为准（requirements.txt 仅供启动脚本/旧流程参考）。
+[project.optional-dependencies]
+test = [
+    "pytest>=7",
+    "ruff>=0.17",
+    "hypothesis>=6.100",
+]
+
+# 静态检查只启用能稳定清零、且指向真实缺陷的规则：
+#   F              —— pyflakes：未使用导入/变量、未定义名、重复定义
+#   B006           —— 可变默认参数（跨调用共享同一对象）
+#   B023           —— 闭包捕获循环变量（回调延迟执行时取到错误的值）
+#   B039           —— ContextVar 用可变对象作默认值（多个上下文串数据）
+# 刻意不启用：
+#   B904 异常链（102 处，需逐个人工判断是否该 raise ... from）
+#   B008 函数调用作默认值（FastAPI 的 Depends()/File() 是正常用法）
+#   E/W 格式类（与既有排版冲突，收益低于 diff 噪声）
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["datas", "logs", "docs", "node_modules"]
+
+[tool.ruff.lint]
+select = ["F", "B006", "B023", "B039"]
+
+[tool.pytest.ini_options]
+# 默认 pytest 与 CI 运行 ci_tests/。
+testpaths = ["ci_tests"]
+pythonpath = [".", "src"]

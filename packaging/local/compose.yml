@@ -1,0 +1,19 @@
+name: douyin-get-local
+
+services:
+  web:
+    image: douyin-get-web-ui:local
+    container_name: douyin-get-web-ui
+    restart: unless-stopped
+    stop_grace_period: 60s
+    env_file:
+      - path: ../../datas/docker-runtime/container.env
+        format: raw
+    environment:
+      DOUYIN_GET_RUNTIME_ROOT: /app/runtime
+      ASR_MODELS_DIR: /app/runtime/datas/asr_models
+    ports:
+      - "127.0.0.1:5098:8000"
+    volumes:
+      - ../../datas/docker-runtime:/app/runtime
+      - ../../Downloads:/app/runtime/datas/Downloads

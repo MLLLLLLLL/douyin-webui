@@ -1,0 +1,27 @@
+aiohttp
+beautifulsoup4
+fastapi==0.142.1
+starlette==1.7.0
+python-multipart==0.0.32
+httpx==0.28.1
+loguru
+openpyxl
+Pillow
+playwright
+protobuf
+PyExecJS
+python-dotenv
+PyYAML
+qrcode
+requests
+retry
+tqdm
+urllib3
+uvicorn
+websocket-client
+# ASR (语音转写; GPU 加速需 NVIDIA 驱动 + CUDA 运行时)
+ctranslate2>=4.4
+faster-whisper>=1.1.0
+# sherpa-onnx (本地中文 ASR: SenseVoice 精转/粗转 + streaming paraformer 流式, 纯 CPU)
+sherpa-onnx>=1.13
+soundfile>=0.12

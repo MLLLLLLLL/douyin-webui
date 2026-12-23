@@ -1,0 +1,2 @@
+
+"""CLI-facing package namespace."""

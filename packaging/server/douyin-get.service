@@ -1,0 +1,30 @@
+[Unit]
+Description=Douyin Get Web Console
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=douyin-get
+Group=douyin-get
+WorkingDirectory=/opt/douyin-get
+EnvironmentFile=/etc/douyin-get/server.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/douyin-get/.venv/bin/python -m uvicorn web_server:app --host 127.0.0.1 --port 8000 --workers 1 --timeout-graceful-shutdown 30 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=5
+# Only signal Python first; it owns ffmpeg shutdown and the final audio chunk.
+KillMode=mixed
+TimeoutStopSec=300
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/douyin-get
+
+[Install]
+WantedBy=multi-user.target
